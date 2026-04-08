@@ -1,0 +1,2 @@
+# ssm_practice
+基于spring6，springMVC，mybatis，和tomcat10的传统ssm无springboot的练习
