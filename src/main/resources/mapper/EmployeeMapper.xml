@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.atguigu.java.mapper.EmployeeMapper">
+
+    <resultMap id="EmployeeAndDeptMap" type="Employee">
+        <id column="id" property="id"/>
+        <result column="emp_name" property="empName"/>
+        <result column="age" property="age"/>
+        <result column="did" property="did"/>
+        <association property="dept" javaType="Dept">
+            <id column="dept_id" property="deptId"/>
+            <result column="dept_name" property="deptName"/>
+            <result column="dept_description" property="deptDescription"/>
+        </association>
+    </resultMap>
+
+
+    <insert id="insertEmployee">
+        INSERT INTO
+            t_emp(id,emp_name,age,did)
+        values
+            (#{id},#{empName},#{age},#{did})
+    </insert>
+
+    <delete id="deleteEmployeeById">
+        DELETE FROM
+            t_emp
+        WHERE
+            id=#{id}
+    </delete>
+
+    <update id="updateEmployeeNameById">
+        UPDATE
+            t_emp
+        SET
+            emp_name=#{employee.empName}
+        WHERE
+            id=#{id}
+    </update>
+
+    <select id="selectEmployeeById" resultType="Employee">
+        SELECT
+            *
+        FROM
+            t_emp
+        WHERE
+            id=#{id}
+    </select>
+
+    <select id="selectAllEmployee" resultType="Employee">
+        SELECT
+            *
+        FROM
+            t_emp
+    </select>
+
+    <select id="selectEmployeByDynamicSQL" resultType="Employee">
+        SELECT
+            *
+        FROM
+            t_emp
+        <where>
+            <if test="name!=null">
+                and emp_name like concat('%',#{name},'%')
+            </if>
+            <if test="age!=null">
+                and age=#{age}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectEmployeeByIdForeach" resultType="Employee">
+        SELECT
+            *
+        FROM
+            t_emp
+        WHERE
+            id
+        IN
+        <foreach collection="ids" open="(" separator="," close=")" item="eid">
+            #{eid}
+        </foreach>
+    </select>
+
+    <select id="selectEmployeeByDidForeach" resultType="Employee">
+        SELECT
+            *
+        FROM
+            t_emp
+        WHERE
+            did
+        IN
+        <foreach collection="dids" open="(" separator="," close=")" item="did">
+            #{did}
+        </foreach>
+    </select>
+
+    <select id="selectEmployeeAndDeptById" resultMap="EmployeeAndDeptMap">
+        SELECT
+            e.*,d.dept_id,d.dept_name,d.dept_description
+        FROM
+            t_emp e
+        LEFT JOIN
+            dept d
+        ON
+            e.did=d.dept_id
+        WHERE
+            e.id=#{id}
+    </select>
+
+    <select id="selectRmployeeByLimit" resultType="Employee">
+        SELECT
+            *
+        FROM
+            t_emp
+        LIMIT
+            #{start},#{size}
+    </select>
+
+    <select id="selectEmployeeCount">
+        SELECT
+            COUNT(*)
+        FROM
+            t_emp
+    </select>
+</mapper>

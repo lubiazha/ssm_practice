@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.atguigu.java.mapper.DeptMapper">
+
+    <resultMap id="DeptAndEmployeeMap" type="Dept">
+        <id column="dept_id" property="deptId"/>
+        <result column="dept_name" property="deptName"/>
+        <result column="dept_description" property="deptDescription"/>
+        <collection property="employeeList" ofType="Employee">
+            <id column="id" property="id"/>
+            <result column="emp_name" property="empName"/>
+            <result column="age" property="age"/>
+            <result column="did" property="did"/>
+        </collection>
+    </resultMap>
+
+    <insert id="insertDept">
+        INSERT INTO
+            dept(dept_id,dept_name,dept_description)
+        values
+            (#{deptId},#{deptName},#{deptDescription})
+    </insert>
+
+    <delete id="deleteDeptById">
+        DELETE FROM
+            dept
+        WHERE
+            dept_id=#{id}
+    </delete>
+
+    <update id="updateDeptNameById">
+        UPDATE
+            dept
+        SET
+            dept_name=#{dept.deptName}
+        WHERE
+            dept_id=#{id}
+    </update>
+
+    <select id="selectDpetById" resultType="Dept">
+        SELECT
+            *
+        FROM
+            dept
+        WHERE
+            dept_id=#{id}
+    </select>
+
+    <select id="selectAllDept" resultType="Dept">
+        SELECT
+            *
+        FROM
+            dept
+    </select>
+
+    <select id="selectDeptAndEmployeeById" resultMap="DeptAndEmployeeMap">
+        SELECT
+            d.*,e.id,e.emp_name,e.age,e.did
+        FROM
+            dept d
+        LEFT JOIN
+            t_emp e
+        ON
+            d.dept_id=e.did
+        WHERE
+            d.dept_id=#{id}
+    </select>
+
+</mapper>
